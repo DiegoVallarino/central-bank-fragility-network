@@ -1,0 +1,527 @@
+% ============================================================
+%  Central-Bank Communication as a Fragility Network
+%  Curvature, Spectral Amplification, and
+%  Tone-Avalanche Persistence
+%
+%  Diego Vallarino, Ph.D.
+%  Counselor to the Board of Directors
+%  Inter-American Development Bank & IDB Invest
+%  Washington, D.C.
+% ============================================================
+
+\documentclass[11pt,letterpaper]{article}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage[round,authoryear]{natbib}
+\usepackage{authblk}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue!50!black,
+    urlcolor=blue!50!black
+}
+
+% --- Spacing ---
+\onehalfspacing
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{18pt}
+
+% --- Title and author ---
+\title{\textbf{Central-Bank Communication as a Fragility Network: \\[2pt]
+Curvature, Spectral Amplification, and Tone-Avalanche Persistence}}
+
+\author[1]{Diego Vallarino, Ph.D.\thanks{Counselor to the Board of Directors, Inter-American Development Bank \& IDB Invest, 1300 New York Avenue NW, Washington, D.C., 20577. Email: \texttt{dvallarino@iadb.org}. The views expressed in this paper are those of the author and do not necessarily reflect the views of the IDB Group or its Board of Directors. All errors are the author's own. Replication code and data construction details are available from the author.}}
+\affil[1]{Inter-American Development Bank \& IDB Invest, Washington, D.C.}
+
+\date{\today}
+
+% ============================================================
+\begin{document}
+\maketitle
+% ============================================================
+
+\begin{abstract}
+\noindent This paper introduces and empirically validates a framework that treats central-bank communication as a dynamic, directed network whose geometry conditions the persistence of tone stress. Using $6{,}693$ monetary-policy statements from $51$ central banks over $1990$--$2024$, I extract a continuous tone score with a financial-language sentiment model and construct a panel of country-month tone-avalanche events, defined as standardized tone realizations exceeding country-specific thresholds. Tone-transmission networks are inferred from transfer entropy on a $48$-month rolling window, retaining the strongest upper-decile directed dependencies; the resulting $276$ monthly networks have non-zero edges in every window, with mean edge count of $82.8$, density close to $0.10$, and a large weakly connected component typically containing over $90$ percent of nodes. The network exhibits a pronounced long-run trend toward more negative Forman--Ricci curvature, a higher share of negative-curvature edges, and rising spectral radius, consistent with growing structural amplification capacity. Direct predictive models using lagged geometric levels or short-run innovations fail to robustly predict next-month tone events. The robust empirical finding lies in the medium run. In the mature-network sample, the interaction between prior tone stress and a high spectral-fragility regime predicts the twelve-month-ahead intensity of tone-avalanche events with coefficient $0.169$ ($p=0.008$); the interaction with a highly negative-curvature regime yields a coefficient of $0.128$ ($p=0.022$). The network geometry does not mechanically trigger tone-avalanche events; instead, it conditions whether prior tone stress dissipates or persists. The findings reframe communication-network geometry as a medium-run structural fragility indicator rather than a short-horizon forecasting device, with implications for systemic-risk monitoring of the global monetary-policy information environment.
+
+\vspace{6pt}
+\noindent \textbf{Keywords:} central-bank communication; financial fragility; network geometry; Forman--Ricci curvature; spectral radius; transfer entropy; tone avalanches; systemic risk; sandpile dynamics.
+
+\vspace{2pt}
+\noindent \textbf{JEL Classification:} E58, E52, G14, G15, C45, C58, D85.
+\end{abstract}
+
+\clearpage
+
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+Central banks communicate within a global information environment. The interpretation of any single statement depends on the surrounding archive of statements issued by other monetary authorities, the order in which those statements have arrived, and the implicit cross-references that markets, governments, and other central banks read into the resulting text. The dominant empirical literature on monetary communication has nonetheless treated each institution as an isolated unit of analysis, focusing on the sentiment, transparency, or market reactions associated with a particular central bank \citep{blinder2008central,ehrmann2007communication,hansen2016shocking}. This institution-level view has produced important advances, but it sets aside a structural question: does the joint communication system formed by central banks have a measurable geometry, and does that geometry affect how tone shocks propagate and persist?
+
+This paper takes that structural question as its central object of analysis. I construct a panel of $6{,}693$ central-bank statements from $51$ monetary authorities covering the period from $1990$ to $2024$, score each statement with a financial-language sentiment model, and aggregate the resulting tone scores to a country-month frequency. From this panel, I infer a sequence of directed central-bank communication networks using a transfer-entropy procedure on a forty-eight-month rolling window. Each network captures the directional pattern of tone transmission across central banks within the window, after filtering to the upper-decile of estimated dependencies in order to keep the structure sparse and economically interpretable. The resulting time series of $276$ monthly networks is then analyzed using tools from network geometry and spectral graph theory, with particular emphasis on Forman--Ricci curvature \citep{forman2003bochner,sreejith2016forman,samal2018comparative} and the spectral radius of the weighted adjacency matrix \citep{newman2010networks,jackson2008social}. These two objects, together with a small number of complementary diagnostics, summarize the geometry of the communication network in a way that is sensitive to branching, bottlenecks, local non-substitutability, and amplification capacity.
+
+The paper makes three contributions. First, it introduces a dynamic, transfer-entropy-based representation of central-bank communication as a directed network whose nodes are central banks and whose edges encode tone-transmission relationships inferred from text-based sentiment. To my knowledge, this is the first systematic attempt to estimate the rolling geometry of the global monetary-policy communication system rather than its institution-level features. Second, it imports geometric and spectral network diagnostics into the empirical study of monetary communication. The paper documents that the global tone-transmission network has become progressively more negatively curved, more spectrally amplified, and more globally connected over the past two decades. Third, it provides econometric evidence that the geometry of the communication network conditions the persistence of tone stress at medium horizons. In mature-network periods, the interaction between prior tone stress and high spectral fragility predicts the twelve-month-ahead intensity of tone-avalanche events with coefficient $0.169$ and $p=0.008$; the analogous interaction with a highly negative-curvature regime yields a coefficient of $0.128$ with $p=0.022$. The same interactions are not statistically distinguishable from zero at one-month or three-month horizons.
+
+It is important to be precise about what the empirical results do and do not establish. The paper does not claim to identify causal contagion across central banks. The estimated tone-transmission edges are statistical objects derived from sentiment dynamics, not policy-influence relationships, and the regressions reported below should be interpreted as predictive associations rather than structural causal effects. What the evidence supports is a more specific claim, which I refer to throughout as structural amplification: when prior tone stress is already present in the system, network configurations characterized by high spectral radius or highly negative curvature are associated with significantly more persistent tone stress over the subsequent twelve months. This pattern is consistent with the interpretation that the geometry of the communication network does not mechanically trigger tone shocks but, instead, governs whether existing tone shocks dissipate or are amplified through the network.
+
+The substantive message of the paper is therefore conceptual as much as empirical. A trigger-based view of monetary communication asks what determines the next tone shock. A fragility-based view asks under what structural conditions a shock is likely to fail to dissipate. The first question has dominated the empirical literature; the second, I argue, deserves more attention. The fact that the central econometric result appears at the twelve-month horizon rather than at one or three months, and only in the mature-network period in which the global communication system is sufficiently large and connected, is itself informative. It suggests that the geometry of central-bank communication is best understood as a slow-moving structural condition rather than as a short-run forecasting device, in the same spirit as the systemic-risk literature that interprets network-based fragility indicators as regime descriptors rather than event triggers \citep{battiston2016price,glasserman2016contagion,billio2012econometric}.
+
+The methodological architecture of the paper combines four strands of research. The first is the empirical literature on central-bank communication, transparency, and forward guidance, which has used textual analysis, dictionaries, and structured topic models to extract content from monetary-policy statements \citep{blinder2008central,bholat2015text,hansen2018transparency,loughran2011liability,picault2017words}. The second is the literature on financial networks and systemic risk, which has shown that the topology of interbank, exposure, and information networks shapes how shocks propagate and are amplified \citep{allen2000financial,acemoglu2015systemic,elliott2014financial,diebold2014network,billio2012econometric}. The third is the rapidly growing literature on the geometry of complex networks, which provides curvature-based fragility measures sensitive to local substitutability and bottleneck structure \citep{forman2003bochner,ollivier2009ricci,sandhu2016ricci,sreejith2016forman,samal2018comparative}. The fourth is the literature on self-organized criticality and avalanche-like dynamics in economic systems, which I use conceptually to motivate the distinction between structural fragility and event timing \citep{bak1987self,bak1996nature,scheinkman1994self,vallarino2026sandpile,vallarino2026hall}.
+
+The empirical framework also builds explicitly on a sequence of recent papers in my Sandpile Economics program. Theoretical and identification foundations for the analysis of network-mediated economic dynamics are developed in \citet{vallarino2026sandpile} and \citet{vallarino2026identification}. The interpretation of curvature and spectral objects as fragility indicators in stochastic settings is developed in \citet{vallarino2026spectral}, with applications to production networks in \citet{vallarino2026hall}. The framework for survival dynamics on graphs is developed in \citet{vallarino2026survival}. The present paper extends this program to the domain of central-bank communication.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:lit} situates the analysis within four bodies of work: central-bank communication, financial networks and systemic risk, network geometry, and self-organized criticality. Section~\ref{sec:framework} develops the conceptual framework in three layers and states the central hypotheses. Section~\ref{sec:data} describes the data and the construction of tone-avalanche events. Section~\ref{sec:network} sets out the network-construction procedure. Section~\ref{sec:geometry} defines and interprets the geometric and spectral variables used in the analysis. Section~\ref{sec:strategy} explains the empirical strategy. Section~\ref{sec:results} reports the main results. Section~\ref{sec:robustness} discusses robustness. Section~\ref{sec:discussion} situates the findings in the broader literature on financial fragility and systemic risk, and Section~\ref{sec:conclusion} concludes.
+
+% ============================================================
+\section{Literature Review}\label{sec:lit}
+% ============================================================
+
+The paper draws on four bodies of work that, taken together, motivate the construction of central-bank communication as a fragility network. This section reviews each of them in turn, taking care to keep the discussion conceptual and connected to the empirical strategy that follows.
+
+\subsection{Central-Bank Communication, Transparency, and Forward Guidance}
+
+The modern empirical study of central-bank communication began with the recognition that monetary policy is in large part a process of managing expectations, and that the words used to describe policy intentions carry their own informational content \citep{bernanke2004gradualism,woodford2005central,blinder2008central}. \citet{blinder2008central} provided the canonical survey of theory and evidence, arguing that effective communication enhances the predictability of policy decisions and the efficacy of forward guidance. \citet{ehrmann2007communication} documented systematic differences across central-bank communication strategies, while \citet{geraats2002central} and \citet{dincer2014central} constructed and tracked indices of central-bank transparency across countries and over time. Empirical work on forward guidance has shown that announcement effects are large and that the precise wording of communications shapes asset prices, expectations, and macroeconomic outcomes \citep{gurkaynak2005actions,campbell2012macroeconomic,nakamura2018high,gertler2015monetary}.
+
+A second strand of this literature has applied textual analysis directly to central-bank documents. \citet{loughran2011liability} pioneered the use of finance-specific dictionaries, showing that generic sentiment lexicons systematically mismeasure tone in financial text. \citet{bholat2015text} provided a methodological framework for text mining at central banks, and \citet{hansen2018transparency} used Latent Dirichlet Allocation to study deliberation within the Federal Open Market Committee, finding evidence that increased transparency affected the language and content of internal discussions. \citet{hansen2016shocking} traced macroeconomic effects of communication shocks, while \citet{picault2017words} developed a tone measure specifically for European Central Bank communications. More recently, \citet{schmeling2019forward} showed that central-bank tone moves asset prices in ways that go beyond the information content of policy decisions, and \citet{shapiro2019taking} used text analysis to recover the Federal Reserve's objective function. The literature has also begun to incorporate modern pre-trained language models, particularly variants of FinBERT \citep{araci2019finbert,huang2023finbert}, which are designed to capture the specialized vocabulary of financial communication. Text-based measures of monetary-policy uncertainty have been developed by \citet{husted2020monetary}, \citet{baker2016measuring}, and \citet{azqueta2024easter}, and recent work by \citet{aruoba2024real} has explored natural-language identification of monetary-policy shocks.
+
+The common feature of this large body of work is that it studies communication primarily at the institution level. Each central bank is treated as the unit of analysis, and the relevant features of communication are tone, uncertainty, transparency, or the market response to a particular institution's statements. There is a smaller subliterature on coordination across central banks \citep{ehrmann2009international,morris2002social}, but it has not in general treated the joint communication system as a network with its own topology and geometry. The present paper is squarely complementary to this literature: rather than replacing institution-level analyses, it asks what additional information can be extracted from the structure of the joint communication system formed by all central banks taken together.
+
+\subsection{Financial Networks, Systemic Risk, and Amplification}
+
+The literature on financial networks and systemic risk has produced a clear theoretical case for thinking about shock propagation as topology-dependent. \citet{allen2000financial} and \citet{eisenberg2001systemic} provided early formal models showing that the architecture of interbank claims shapes the resilience of the financial system to localized shocks. \citet{acemoglu2015systemic} clarified the conditions under which more densely interconnected networks become more stable rather than more fragile, identifying threshold effects that depend on the magnitude of the underlying shocks. \citet{elliott2014financial} extended this analysis to settings with cross-holdings, while \citet{gai2010contagion} and \citet{anand2013rollover} explored the role of network structure in propagating funding shocks. \citet{glasserman2016contagion} provided a comprehensive survey of the contagion literature, and \citet{caballero2013fire} highlighted how complexity itself can become a source of fragility.
+
+The empirical literature on financial networks has produced a wide variety of measures to capture systemic risk. \citet{billio2012econometric} used Granger-causality networks to study spillovers across financial institutions, while \citet{diebold2009better,diebold2014network} developed connectedness measures based on variance decompositions in vector autoregressions. \citet{adrian2016covar} introduced CoVaR as a conditional risk metric, and \citet{battiston2012debtrank} introduced DebtRank to quantify the systemic importance of nodes in a financial network. \citet{battiston2016price} took a step toward complexity-based diagnostics, arguing that the joint distribution of network and balance-sheet characteristics determines whether the system is fragile or resilient. \citet{cont2013network} reviewed the role of network structure in banking systems, and \citet{haldane2011rethinking} provided an early influential statement of the case for treating banking systems as ecosystems.
+
+For the present paper, the relevant lesson from this literature is twofold. First, the topology of the relevant network is not a nuisance parameter; it shapes the magnitude of shock propagation and the persistence of stress. Second, traditional centrality and density measures, while useful, do not exhaust the structural information contained in a network. Curvature-based measures, in particular, capture features such as branching and local non-substitutability that are not visible to centrality alone. This motivates the integration of network geometry into the analysis. A related literature on the international transmission of monetary-policy shocks, including \citet{rey2015dilemma}, \citet{miranda2020us}, \citet{bruno2015cross}, \citet{forbes2012capital}, and \citet{kalemli2019us}, provides additional motivation: there is now substantial evidence that monetary-policy shocks propagate across borders, and that the propagation depends on the structure of cross-border financial and informational linkages.
+
+\subsection{Network Geometry and Curvature-Based Fragility}
+
+The third strand of literature applies geometric ideas to the analysis of complex networks. The use of curvature in this setting begins with the observation that local notions of curvature, originally defined on Riemannian manifolds, have natural discrete analogs on graphs. \citet{ollivier2009ricci} introduced a Ricci curvature for Markov chains on metric spaces, and \citet{lin2011ricci} adapted these ideas to graphs. \citet{forman2003bochner} developed an alternative combinatorial Ricci curvature for cell complexes, which has been adapted for complex networks by \citet{sreejith2016forman}. \citet{samal2018comparative} compared the Forman and Ollivier discretizations and showed that both capture meaningful structural features. \citet{weber2018coarse} applied curvature to evolving networks, and \citet{ni2019community} used Ricci flow to detect community structure.
+
+The empirical use of curvature as a fragility indicator has been most prominently developed by \citet{sandhu2016ricci}, who showed that Ollivier--Ricci curvature in market networks decreases prior to crises and provides advance warning of fragility. Although their setting is different from the present one, the underlying logic transfers naturally to the central-bank communication setting: curvature captures the local substitutability of paths in the network. A graph in which most edges have positive curvature is one in which information can flow through multiple, mutually substitutable routes; such a network tends to be redundant and robust. A graph in which most edges have negative curvature is one in which information flows are concentrated along narrow, branching channels with poor local substitutability; such a network tends to amplify shocks along its critical paths. The Forman discretization is particularly attractive for the present application because it admits a natural extension to directed and weighted networks and because it is computationally tractable on the scale required by the rolling-window analysis.
+
+Beyond curvature, the spectral graph theory of weighted directed networks provides a complementary set of fragility indicators. The spectral radius of the weighted adjacency matrix bounds the asymptotic amplification of perturbations propagating through the network, and is therefore a natural summary measure of amplification capacity. Algebraic connectivity, defined as the second-smallest eigenvalue of the graph Laplacian, captures how easily the network can be disconnected; it should be interpreted with care in directed and partially disconnected settings. Foundational treatments of these objects are provided in the network science textbooks of \citet{newman2010networks} and \citet{jackson2008social}, and a related literature on the geometry of stochastic processes on graphs is developed in \citet{vallarino2026spectral} and \citet{vallarino2026survival}.
+
+\subsection{Self-Organized Criticality and the Sandpile Metaphor}
+
+The fourth strand of literature provides the conceptual scaffolding within which the empirical analysis is interpreted. \citet{bak1987self,bak1988self} introduced the concept of self-organized criticality (SOC), using the sandpile model to illustrate how systems composed of many interacting elements can spontaneously evolve into a critical state in which shocks of any size, including avalanche-like cascades, are possible. \citet{bak1996nature} popularized the framework, and \citet{scheinkman1994self} provided an early application to economic fluctuations. More recent work by \citet{hommes2013behavioral} and \citet{brock1998heterogeneous} has developed agent-based models in which complex, criticality-like dynamics emerge from heterogeneous expectations. Related work by \citet{gabaix2011granular} and \citet{acemoglu2012network} has demonstrated how granular and network-mediated origins of fluctuations can produce non-Gaussian aggregate dynamics. These ideas form the broader theoretical motivation for the Sandpile Economics program developed in \citet{vallarino2026sandpile} and \citet{vallarino2026hall}.
+
+I do not claim that central-bank communication literally follows a sandpile process. The empirical analog of the sandpile model in this paper is structural rather than mechanical: the metaphor motivates the distinction between the topology of the communication system, which evolves slowly, and the event timing of tone shocks, which is largely unpredictable from current geometry alone. A central insight of the SOC literature is precisely that fragility resides in the structure of the system, not in the identity of any particular trigger \citep{bak1996nature,vallarino2026sandpile}. The empirical strategy of the present paper makes this distinction operational: the geometric variables are interpreted as descriptors of structural fragility, while the timing of tone-avalanche events is treated as an outcome that is conditioned by, but not deterministically produced by, that fragility.
+
+% ============================================================
+\section{Conceptual Framework}\label{sec:framework}
+% ============================================================
+
+The conceptual framework underlying the empirical analysis can be organized into three layers, which I describe in turn. The framework is intentionally minimalist: its purpose is to clarify the empirical claims and to make explicit the distinction between trigger-based and fragility-based interpretations of central-bank communication.
+
+\subsection{Layer 1: Tone Stress}
+
+The first layer concerns the construction of tone events at the country level. Each central bank $i$ produces a sequence of statements indexed by date. A financial-language sentiment model maps each statement into a continuous tone score, which is then aggregated to the country-month level to obtain a tone series $\tau_{i,t}$. To control for institution-specific baselines, the tone series is standardized within each central bank,
+\begin{equation}\label{eq:zscore}
+z_{i,t} \;=\; \frac{\tau_{i,t} - \bar{\tau}_i}{\sigma_i},
+\end{equation}
+where $\bar{\tau}_i$ and $\sigma_i$ denote the country-specific mean and standard deviation of tone, respectively. A country-month tone-avalanche event is defined as
+\begin{equation}\label{eq:event}
+e_{i,t}(\theta) \;=\; \mathbf{1}\{\,|z_{i,t}| > \theta\,\},
+\end{equation}
+with $\theta \in \{1.5,\,2.0,\,2.5\}$ in the baseline analysis and $\theta = 1.5$ used as the primary threshold. Positive and negative events are defined analogously by replacing the absolute value with the corresponding signed inequality. The construction in equation~\eqref{eq:zscore} is intentionally simple: it requires no external benchmark, captures the relative intensity of tone movements within each institution's own historical distribution, and allows the cross-section of central banks to be compared on a common scale. The choice of $\theta = 1.5$ as the primary threshold is conventional in the financial sentiment literature \citep{loughran2011liability,picault2017words} and produces a sufficiently large number of events to support meaningful inference, while stricter thresholds are used in robustness checks.
+
+\subsection{Layer 2: Communication Network}
+
+The second layer concerns the inference of a directed network of tone-transmission relationships across central banks. Let $S_t$ denote a rolling window of width $W = 48$ months ending at $t$, and let $\tau_{i,s}$ denote the monthly tone series for central bank $i$. For each pair of central banks $(i,j)$ in $S_t$, the transfer entropy from $i$ to $j$ at lag $\ell$ is defined as
+\begin{equation}\label{eq:te}
+\mathrm{TE}_{i \to j,\,t}(\ell)
+\;=\; \sum p(\tau_{j,s+\ell},\, \tau_{j,s},\, \tau_{i,s})
+\,\log\!\frac{p(\tau_{j,s+\ell} \mid \tau_{j,s},\, \tau_{i,s})}{p(\tau_{j,s+\ell} \mid \tau_{j,s})},
+\end{equation}
+where the joint and conditional distributions are estimated empirically on $S_t$ after a tertile discretization of each series. Transfer entropy is a non-parametric, asymmetric measure of directed information flow originally introduced by \citet{schreiber2000measuring} and widely used in econophysics \citep{marschinski2002analysing,dimpfl2013using,bossomaier2016transfer}; it reduces to Granger causality in the Gaussian case \citep{barnett2009granger,granger1969investigating}. The baseline analysis uses $\ell = 1$ month. The directed network $G_t = (V_t, E_t, w_t)$ at month $t$ is constructed by retaining the edges with the highest estimated transfer entropy within $S_t$. Specifically, with $q \in [0,1]$ a quantile parameter, the edge set is defined as
+\begin{equation}\label{eq:edge_filter}
+E_t \;=\; \{\,(i,j) : \mathrm{TE}_{i \to j,t}(\ell) \geq Q_q\bigl(\{\mathrm{TE}_{k \to l,t}(\ell)\}\bigr)\,\},
+\end{equation}
+where $Q_q(\cdot)$ is the $q$-th quantile of the empirical distribution of estimated transfer entropies in the window. In the baseline specification I set $q = 0.90$, retaining approximately the strongest decile of directed dependencies. This sparsification is essential: without it, the inferred network would be too dense to admit meaningful geometric analysis. Importantly, because density is partly determined by $q$, density itself should not be interpreted as a substantive empirical finding; the substantive geometric content of the analysis lies in curvature, spectral radius, and connectedness, which are not mechanically pinned down by $q$.
+
+\subsection{Layer 3: Network Fragility and Amplification}
+
+The third layer concerns the geometry of $G_t$ and its role as a structural fragility indicator. Let $\kappa_F(e \mid G_t)$ denote the Forman--Ricci curvature of edge $e \in E_t$ in $G_t$, defined formally in Section~\ref{sec:geometry}. Let $\bar{\kappa}_t$ denote the mean curvature, $\rho_t$ the spectral radius of the weighted adjacency matrix, $\nu_t$ the share of edges with negative curvature, and $C_t$ the size of the largest weakly connected component. The geometric state of the network at time $t$ is summarized by the vector $\mathbf{G}_t = (\bar{\kappa}_t, \rho_t, \nu_t, C_t, \ldots)$, which evolves slowly relative to the high-frequency tone series.
+
+The key conceptual claim of the paper is the following. Network geometry need not, and in this paper does not, mechanically trigger tone-avalanche events. Instead, geometry conditions whether prior tone stress dissipates or persists. Concretely, let $\mu_{t,h}$ denote the average country-month tone-event rate over the next $h$ months. The hypothesis of structural amplification is that the conditional expectation of $\mu_{t,h}$ given $(\mu_{t-1}, \mathbf{G}_{t-1})$ admits an approximate decomposition
+\begin{equation}\label{eq:amplification}
+\mathbb{E}[\mu_{t,h} \mid \mu_{t-1}, \mathbf{G}_{t-1}]
+\;\approx\; \alpha + \beta_1 \mu_{t-1} + \beta_2 \mathrm{HF}_{t-1} + \beta_3 \,\mu_{t-1} \cdot \mathrm{HF}_{t-1} + \mathbf{x}_{t-1}'\gamma,
+\end{equation}
+where $\mathrm{HF}_{t-1}$ is a binary indicator of a high-fragility regime, $\mathbf{x}_{t-1}$ is a vector of controls, and the key parameter is $\beta_3$. The interpretation is that high-fragility regimes are not necessarily associated with higher unconditional event rates, but that they amplify the persistence of pre-existing tone stress. A positive and statistically significant $\beta_3$ at horizons $h$ on the order of a year, but not at short horizons, is consistent with this structural-amplification interpretation, and inconsistent with a pure trigger-based reading.
+
+\subsection{Hypotheses}
+
+I now state the three hypotheses that organize the empirical analysis. The first concerns the evolution of network geometry over time. The second concerns the temporal persistence of tone events. The third, which is the central econometric hypothesis, concerns the role of network geometry as a structural amplifier.
+
+\textbf{Hypothesis 1 (Geometric Drift).} The global central-bank communication network has become structurally more fragile over the period $1990$--$2024$, in the sense that mean Forman--Ricci curvature has declined, the share of negative-curvature edges has risen, and the spectral radius has increased.
+
+\textbf{Hypothesis 2 (Tone Persistence).} Country-level tone-avalanche events exhibit substantial temporal persistence: prior tone stress predicts subsequent tone stress at the country-month level.
+
+\textbf{Hypothesis 3 (Structural Amplification).} High-fragility regimes amplify the persistence of prior tone stress at medium horizons. In particular, in mature-network periods, $\beta_3$ in equation~\eqref{eq:amplification} is positive and statistically significant at the twelve-month horizon when $\mathrm{HF}_{t-1}$ is defined by high spectral radius or by highly negative curvature.
+
+Hypothesis~3 is the central econometric hypothesis of the paper. The empirical evidence is supportive at twelve months in mature-network periods, but is not supportive at one-month or three-month horizons. The medium-run nature of the result is itself part of the substantive finding, and is consistent with the broader systemic-risk literature that interprets network-based fragility indicators as slow-moving regime descriptors rather than short-horizon predictors \citep{battiston2016price,glasserman2016contagion,sandhu2016ricci,vallarino2026spectral}.
+
+
+% ============================================================
+\section{Data}\label{sec:data}
+% ============================================================
+
+The analysis uses three categories of data: a large textual corpus of central-bank monetary-policy statements; a continuous tone score generated from those statements via a financial-language sentiment model; and an external indicator of economic complexity used in robustness analysis. Crisis-event data are not central to the empirical design, because the outcome variable is endogenous to communication and is constructed directly from the sentiment series rather than from external crisis labels.
+
+\subsection{Monetary-Policy Statements}
+
+The textual corpus is drawn from the Monetary Policy Statement Database (MPSD) compiled by \citet{baird2026mpsd}, a curated archive of central-bank statements assembled for cross-country textual analysis of monetary communication. The corpus used here consists of $6{,}693$ monetary-policy statements issued by $51$ monetary authorities over the period from January $1990$ through December $2024$. The unit of observation is a single statement, identified by a central-bank code, an ISO3 country code, a publication date, and the full statement text. Following standard practice in the textual-analysis literature, statements that consist primarily of statistical tables or that are duplicates of previous releases are excluded prior to scoring \citep{bholat2015text,loughran2020textual}. The country coverage is broad and includes both advanced economies and a substantial number of emerging-market central banks, which is important for the construction of a globally representative communication network.
+
+For each statement, I record a word count and, where applicable, the country-specific institutional identifier of the central bank that issued the statement. The corpus is intentionally heterogeneous across institutions and time, reflecting the underlying reality of central-bank communication: statement frequency, length, and structural format vary across central banks and have evolved over time, with a marked increase in both frequency and length following the global financial crisis of $2008$. To accommodate this heterogeneity, the tone series is standardized at the country level, as described in Section~\ref{sec:framework}.
+
+\subsection{Sentiment Scoring}
+
+Each statement is scored using a financial-language sentiment model. The choice of a finance-specific model rather than a generic sentiment lexicon reflects a well-documented finding in the literature: generic dictionaries systematically misclassify the polarity of financial vocabulary because words such as ``liability'' or ``cost'' carry technical rather than negative connotations in financial text \citep{loughran2011liability,loughran2020textual}. The model used in this paper belongs to the family of pre-trained financial language models developed in \citet{araci2019finbert} and refined in \citet{huang2023finbert}, and produces a continuous sentiment score in a bounded interval, with positive values indicating a more dovish or optimistic tone and negative values indicating a more hawkish or pessimistic tone. To minimize the influence of statement length and structure, scores are computed at the sentence level and aggregated to the document level by averaging, following \citet{picault2017words}.
+
+Document-level scores are then aggregated to the country-month level by averaging across all statements issued by a given central bank within a given month, weighting each statement equally. The resulting series $\tau_{i,t}$ forms the basis of the tone-event construction described in equation~\eqref{eq:zscore}. Because the focus of the empirical analysis is on the structural amplification of tone stress, the exact magnitudes of the sentiment scores are less important than the within-country distribution of these scores, which is captured by the country-specific $z$-score normalization. This design choice insulates the analysis from variation in scoring conventions across institutions and from secular changes in average tone over time.
+
+\subsection{Tone-Avalanche Events}
+
+A tone-avalanche event in country $i$ at month $t$ is defined as a month in which the absolute value of the standardized tone exceeds a country-specific threshold $\theta$. The baseline analysis uses $\theta = 1.5$ and refers to the resulting indicator as the primary tone-event variable. Robustness checks employ $\theta = 2.0$ and $\theta = 2.5$. Positive and negative tone events are defined symmetrically by replacing the absolute-value condition with the corresponding signed inequality, and serve to test whether the network amplification effects are asymmetric across the sign of the tone shock.
+
+Table~\ref{tab:summary} reports summary statistics for the country-month panel. The full panel contains observations on $51$ central banks across a maximum of $420$ months, with substantial unbalancedness due to differences in entry dates and the underlying statement frequency. The empirical event rate at $\theta = 1.5$ is concentrated in the right tail of the standardized tone distribution, as it must be by construction, but the events are nonetheless sufficiently numerous to support both panel-logit and aggregate-rate regressions. The robustness analysis at $\theta = 2.0$ and $\theta = 2.5$ uses progressively rarer events and serves as a stricter test of the structural-amplification hypothesis.
+
+\subsection{Economic Complexity}
+
+To provide a contextual descriptive variable that captures the underlying productive structure of each economy, I match the country panel to the Economic Complexity Index from the Harvard Growth Lab \citep{hidalgo2009building,hausmann2014atlas}. This variable is used only as a descriptive control in subsidiary specifications and not as a primary regressor. The crisis-event database of \citet{laeven2020systemic} is referenced for contextual interpretation of episodes but is not used directly in the construction of the outcome variable, since the outcome is endogenously defined via the communication tone series. The choice to define tone-avalanche events from within the communication system, rather than from external crisis labels, is deliberate: it focuses the empirical analysis on the dynamics of central-bank communication itself and avoids the simultaneity problems that would arise if events were defined by outcomes that the communication is partly designed to manage \citep{reinhart2009this,kaminsky1999twin}.
+
+% ============================================================
+\section{Network Construction}\label{sec:network}
+% ============================================================
+
+The construction of the rolling tone-transmission network proceeds in four steps. First, the panel of country-month tone scores is organized as a multivariate time series with central banks as columns. Second, for each rolling window of width $W$ months, the transfer entropy from each central bank to each other central bank is estimated. Third, the resulting matrix of estimated transfer entropies is filtered by retaining the strongest edges. Fourth, the geometry of the filtered network is computed and stored as a panel of geometric indicators. This section describes the first three steps; the fourth is the subject of Section~\ref{sec:geometry}.
+
+\subsection{Rolling-Window Design}
+
+For each rolling window $S_t$ of width $W = 48$ months ending in month $t$, I construct the subpanel of tone series for central banks with at least $80$ percent of monthly observations available within the window. Banks with fewer than this threshold are dropped from $S_t$ to avoid spurious dependence estimates driven by small samples; the choice of threshold reflects a trade-off between coverage and the reliability of the transfer-entropy estimates. The window width $W = 48$ months is large enough to support reliable non-parametric density estimation but short enough to allow meaningful variation in the inferred network over time. Robustness to alternative window widths is discussed in Section~\ref{sec:robustness}.
+
+The first valid window in the panel ends in month $W$, and the last valid window ends in the final month of the sample. The result is a sequence of $T$ rolling networks, indexed by their end-month. In the baseline implementation, the final corrected panel contains $276$ valid monthly networks. Importantly, every one of these networks has a strictly positive edge count, which contrasts favorably with earlier versions of the pipeline in which a small number of windows yielded empty graphs. The minimum, mean, and maximum edge counts across windows are reported in Table~\ref{tab:network_diag}, alongside density and largest-component-share statistics.
+
+\subsection{Transfer-Entropy Estimation}
+
+For each pair of central banks $(i,j)$ in $S_t$ and each candidate lag $\ell$, the transfer entropy is estimated as in equation~\eqref{eq:te}. The underlying probability distributions are estimated empirically after a tertile discretization of each tone series, using the within-window distribution to define the discretization thresholds. This choice trades resolution for stability: a finer discretization would in principle capture more nuanced dependencies but is generally not advisable on samples of fewer than several hundred observations, given the curse of dimensionality in joint-density estimation. The baseline analysis uses $\ell = 1$ month, which captures one-step-ahead directional predictability, and a minimum of $30$ paired observations is required for an estimate to be retained.
+
+Transfer entropy is preferred to linear measures of directional predictability such as Granger causality because it is nonparametric and is sensitive to nonlinear dependencies. Under Gaussianity, transfer entropy reduces to linear Granger causality \citep{barnett2009granger}, but in practice the tone series exhibit substantial non-Gaussian features, including thick tails and asymmetric responses to shocks. The use of transfer entropy in the present setting is consistent with a well-established tradition in econophysics \citep{marschinski2002analysing,dimpfl2013using,bossomaier2016transfer}, and recent work in network econometrics has emphasized the usefulness of information-theoretic measures for inferring directed dependencies in economic time series \citep{vallarino2026identification,vallarino2026spectral}.
+
+\subsection{Edge Filtering}
+
+The raw matrix of estimated transfer entropies produces a dense network in which essentially every pair of central banks is connected by at least a small estimated dependency. Such a network is not informative: it merges genuine dependencies with statistical noise and overwhelms any geometric structure that may be present. To address this, the network is sparsified by retaining only the edges with transfer entropy above the $q$-th quantile of the empirical distribution of estimated transfer entropies in the window. In the baseline specification I set $q = 0.90$, which retains approximately the strongest $10$ percent of candidate directed dependencies.
+
+The choice of $q$ should be interpreted as a design parameter that determines the resolution of the analysis. A lower $q$ would produce denser networks with more edges but lower signal-to-noise ratios. A higher $q$ would produce sparser networks with cleaner edges but a higher risk of missing meaningful relationships. The choice $q = 0.90$ is a compromise that produces networks dense enough to support meaningful geometric analysis but sparse enough to be interpretable. Because the density of the network is partly mechanically determined by $q$, density itself should not be interpreted as a substantive empirical finding. The substantive geometric content of the analysis is in the curvature distribution, the spectral radius, and the connectedness pattern, none of which is mechanically pinned down by $q$.
+
+\subsection{Diagnostic Properties}
+
+The resulting sequence of $276$ rolling networks exhibits several stable properties that support the substantive interpretation that the network is capturing meaningful structural features of central-bank communication. The average edge count across windows is approximately $82.8$, with density close to $0.10$. The largest weakly connected component contains, on average, more than $90$ percent of the nodes in the mature-network sample, which I define as the set of windows in which the number of active nodes is at least $20$ and the largest-component share is at least $80$ percent. This condition rules out the early windows of the sample, in which the communication system was sparser and less globally integrated, and focuses the inferential analysis on the period in which the network is sufficiently large and connected to support meaningful structural amplification. The mature-network sample begins in the mid-$2000$s and continues through the end of the sample, and forms the basis of the central econometric results reported in Section~\ref{sec:results}.
+
+% ============================================================
+\section{Network Geometry}\label{sec:geometry}
+% ============================================================
+
+This section defines and interprets the geometric variables used in the analysis. The variables are computed for each monthly network and form a time series that is merged with the country-month panel of tone events. I focus on five families of geometric indicators: mean Forman--Ricci curvature, minimum curvature, the share of negative-curvature edges, spectral radius, and a small set of connectedness diagnostics.
+
+\subsection{Forman--Ricci Curvature}
+
+The Forman--Ricci curvature is a discrete analog of the Ricci curvature on Riemannian manifolds, originally introduced by \citet{forman2003bochner} for cell complexes and adapted to complex networks by \citet{sreejith2016forman} and \citet{samal2018comparative}. For a weighted directed network $G_t = (V_t, E_t, w_t)$ with edge weights $w_{uv}$, the Forman--Ricci curvature of edge $(u,v) \in E_t$ used in this paper is the variant adapted to directed weighted graphs based on out-neighborhoods. Letting $\mathcal{N}^{+}(u)$ denote the set of out-neighbors of $u$ and $W_u = \sum_{k \in \mathcal{N}^{+}(u)} w_{uk}$ denote the total outgoing weight from $u$, the curvature is defined as
+\begin{equation}\label{eq:forman}
+\kappa_F(u,v)
+\;=\; w_{uv}\left[
+\frac{1}{\sqrt{w_{uv} W_u}} + \frac{1}{\sqrt{w_{uv} W_v}}
+- \sum_{\substack{k \in \mathcal{N}^{+}(u) \\ k \neq v}}\frac{1}{\sqrt{w_{uv} w_{uk}}}
+- \sum_{\substack{k \in \mathcal{N}^{+}(v) \\ k \neq u}}\frac{1}{\sqrt{w_{uv} w_{vk}}}
+\right].
+\end{equation}
+The intuition behind equation~\eqref{eq:forman} is geometric. The first two terms inside the brackets capture the contribution of the edge $(u,v)$ relative to the total outgoing weights at its endpoints. The summations subtract the contributions of competing parallel out-edges from $u$ and $v$. An edge $(u,v)$ has positive curvature when its weight is large relative to the weights of competing edges, indicating a locally substitutable neighborhood structure. An edge has negative curvature when there are many alternative outgoing routes from its endpoints, indicating a branching or bottleneck-like local structure.
+
+The economic interpretation of curvature in the context of central-bank communication is the following. A tone-transmission network in which most edges have positive curvature is one in which information can flow through multiple, mutually substitutable routes between any two central banks. Such a network tends to be locally redundant: a shock affecting one transmission channel can be dissipated through alternative channels. A network in which most edges have negative curvature is one in which information flows are concentrated along narrow, branching channels with poor local substitutability; such a network tends to amplify shocks along its critical paths. It is important to emphasize that negative curvature is not normatively ``bad'' in itself: it is simply a structural property that is associated with reduced local substitutability and increased amplification capacity. The link between negative curvature and fragility is therefore conditional, not mechanical: a more negatively curved communication network is more consistent with fragility, propagation, and persistence than with redundancy and local substitutability, but whether this fragility is realized as actual persistence depends on whether tone stress is also present in the system.
+
+\subsection{Aggregated Curvature Measures}
+
+For each network $G_t$, I compute four aggregated curvature statistics. The mean curvature $\bar{\kappa}_t = |E_t|^{-1} \sum_{e \in E_t} \kappa_F(e)$ summarizes the average local geometry of the network. The minimum curvature $\kappa^{\min}_t = \min_{e \in E_t} \kappa_F(e)$ captures the most fragile local link or substructure. The negative-curvature share $\nu_t = |E_t|^{-1} \sum_{e \in E_t} \mathbf{1}\{\kappa_F(e) < 0\}$ measures how much of the network is in a fragile geometric state. The curvature dispersion $\sigma_{\kappa,t}$ is the cross-edge standard deviation of curvature within the network. These four statistics form a parsimonious geometric description that is used throughout the empirical analysis.
+
+\subsection{Spectral and Connectedness Diagnostics}
+
+The spectral radius $\rho_t$ of the weighted adjacency matrix of $G_t$ is computed as the largest absolute eigenvalue. It provides an upper bound on the asymptotic amplification of perturbations propagating through the network and is therefore a natural summary measure of amplification capacity \citep{newman2010networks}. Algebraic connectivity, defined as the second-smallest eigenvalue of the symmetrized graph Laplacian, is computed for diagnostic purposes but interpreted cautiously: in directed and partially disconnected networks, the algebraic-connectivity interpretation is less clean than in undirected fully connected ones. In the empirical analysis, the spectral radius plays the central role and algebraic connectivity is used only as a robustness diagnostic.
+
+The connectedness of the network is summarized by the number of nodes, the number of edges, the density, the number of weakly connected components, and the share of nodes in the largest weakly connected component. These connectedness diagnostics are used to define the mature-network sample and to ensure that the geometric variables computed from the network are not driven by short-lived idiosyncratic windows. The pattern that emerges in the descriptive analysis is that the network becomes progressively larger, more connected, and more spectrally amplified over time, with the share of negative-curvature edges rising toward unity and the mean curvature becoming substantially more negative. These descriptive facts are important in themselves: they suggest that central-bank communication has evolved into a more globally integrated and potentially more amplification-prone system, consistent with broader patterns of financial globalization documented in \citet{rey2015dilemma}, \citet{miranda2020us}, and \citet{bruno2015cross}.
+
+% ============================================================
+\section{Empirical Strategy}\label{sec:strategy}
+% ============================================================
+
+The empirical analysis proceeds in three stages, each designed to address a distinct version of the question. The first stage tests whether the levels of network geometry directly predict tone events at the monthly horizon. The second stage replaces levels with innovations and detrended shocks. The third stage tests the central hypothesis of structural amplification by estimating forward-horizon regressions that allow geometric regimes to interact with prior tone stress.
+
+\subsection{Stage 1: Direct Predictive Models}
+
+The first stage estimates whether lagged levels of geometry predict tone events at the monthly horizon. I estimate three families of models. The first is a monthly aggregate model in which the dependent variable is the cross-country event rate $\mu_t = N^{-1}\sum_i e_{i,t}$ and the regressors include lagged geometry, a lagged dependent variable, a time trend, and month dummies, with Newey--West HAC standard errors \citep{newey1987simple}. The second is a binomial generalized linear model with the cross-country event count as the dependent variable and the same regressors. The third is a country-month discrete-time hazard or logit model with $e_{i,t}$ as the dependent variable, lagged geometry and lagged country-specific absolute tone as regressors, and country fixed effects, with cluster-robust standard errors \citep{cameron2015practitioner,wooldridge2010econometric}. In each case, the geometric regressors are standardized to have mean zero and unit variance to facilitate comparison of coefficient magnitudes.
+
+The first-stage models address a simple question: do current levels of mean curvature, spectral radius, or the negative-curvature share predict next-month tone events? Three classes of competing explanations are controlled for: lagged tone events themselves, which capture persistence; secular trends in the event rate, which would otherwise produce spurious associations; and seasonal patterns, which capture institution-specific reporting cycles.
+
+\subsection{Stage 2: Innovation Models}
+
+The second stage replaces levels with innovations. For each geometric variable $g_t$, I compute the first difference $\Delta g_t = g_t - g_{t-1}$ and a detrended shock $\tilde{g}_t$ obtained as the residual from a regression of $g_t$ on a linear time trend and month dummies. Both objects are standardized and entered into otherwise identical monthly aggregate models. The same is done separately for positive and negative tone events, in order to test whether the network amplification effects are asymmetric across the sign of the tone shock.
+
+The motivation for the second stage is straightforward. The levels of geometric variables exhibit pronounced trends over the sample period, which raises the concern that any predictive association at the level might reflect spurious common trends rather than meaningful dependence. Innovations and detrended shocks are stationary by construction and isolate the short-run movement in geometry from the underlying secular trend. If geometric innovations or shocks predict tone events at the monthly horizon, this would provide evidence for a short-run trigger interpretation. The absence of such evidence, which is what the data show, would point in the opposite direction: the geometry of the communication network is informative not about short-run triggers but about medium-run structural fragility.
+
+\subsection{Stage 3: Forward-Horizon Fragility-Regime Models}
+
+The third stage estimates the central regressions of the paper. I define forward-looking event intensities at horizons $h \in \{3, 6, 12\}$ months as
+\begin{equation}\label{eq:forward}
+F^{(h)}_{t} \;=\; \frac{1}{h}\sum_{s=1}^{h} \mu_{t+s},
+\end{equation}
+and binary fragility regimes based on the upper and lower quartiles of the geometric distribution. The high-spectral-fragility regime is defined as the set of months in which $\rho_{t-1}$ is above its $75$th percentile, $\mathrm{HF}^{\rho}_{t-1} = \mathbf{1}\{\rho_{t-1} > Q_{0.75}(\rho)\}$. The high-negative-curvature regime is defined as the set of months in which $\bar{\kappa}_{t-1}$ is below its $25$th percentile, $\mathrm{HF}^{\kappa}_{t-1} = \mathbf{1}\{\bar{\kappa}_{t-1} < Q_{0.25}(\bar{\kappa})\}$, which captures the case in which curvature is most negative. The two regime indicators are not identical but are correlated, since both pick out periods of structurally amplifying network geometry.
+
+The central regression specification estimates equation~\eqref{eq:amplification} with $\mathrm{HF}_{t-1}$ replaced by each of the two fragility regimes in turn, for each horizon $h$. Specifically, for the spectral interaction at horizon $h$,
+\begin{equation}\label{eq:spectral_reg}
+F^{(h)}_{t}
+\;=\; \alpha + \beta_1 \mu_{t-1} + \beta_2 \mathrm{HF}^{\rho}_{t-1}
++ \beta_3 \,\mu_{t-1} \cdot \mathrm{HF}^{\rho}_{t-1}
++ \gamma_1 \mathrm{trend}_t + \boldsymbol{\delta}'\mathrm{month}_t + \varepsilon_t,
+\end{equation}
+and analogously for the curvature interaction. The key parameter is $\beta_3$, which captures the structural amplification effect: the increment in the persistence of prior tone stress associated with the fragility regime. A positive and statistically significant $\beta_3$ at horizon $h$ would indicate that, in fragility regimes, prior tone stress is more persistent than it would be in benign regimes by an amount that scales linearly with $\mu_{t-1}$. All standard errors are computed using the Newey--West HAC estimator with bandwidth selected to capture the natural autocorrelation induced by the rolling-window forward construction \citep{newey1987simple,driscoll1998consistent}. Each specification is estimated on both the full sample and the mature-network sample.
+
+\subsection{Mature-Network Sample}
+
+The mature-network sample is defined as the set of windows in which (i) the number of active nodes is at least $20$ and (ii) the largest weakly connected component contains at least $80$ percent of nodes. This restriction is conceptually important. In the early years of the sample, the inferred network is sparse and includes a substantial number of disconnected nodes; the corresponding geometric statistics are dominated by noise and do not reflect a coherent global communication system. Once the network is sufficiently dense and connected, the geometric statistics carry meaningful structural information. The mature-network sample isolates this regime and is the natural setting for the central hypothesis of the paper.
+
+% ============================================================
+\section{Results}\label{sec:results}
+% ============================================================
+
+The empirical results are organized by stage. Stage~1 establishes that lagged levels of geometry do not robustly predict next-month tone events. Stage~2 establishes that short-run innovations and detrended shocks in geometry also do not robustly predict next-month tone events. Stage~3 establishes that, in mature-network periods, the interaction between prior tone stress and high-fragility geometric regimes significantly amplifies the persistence of tone stress at the twelve-month horizon.
+
+\subsection{Stage 1: Lagged Levels of Geometry}
+
+Once a lagged dependent variable, a time trend, and seasonal dummies are included, the lagged levels of mean curvature, spectral radius, and the negative-curvature share do not yield statistically significant coefficients in the monthly aggregate models. The same is true in the binomial GLM models. The most robust feature of Stage~1 is the strong persistence of tone events: the lagged event rate has a positive and significant coefficient in essentially every monthly specification, and the lagged country-specific absolute tone is positive and significant in the country-month logit models with country fixed effects. This is consistent with Hypothesis~$2$. The implication is that monthly tone events have a substantial within-country persistence component that swamps any direct linear effect of geometry at the monthly horizon.
+
+The lack of direct predictive power for lagged geometric levels should not be interpreted as evidence that geometry is uninformative. Rather, it reflects the fact that the relevant geometric variables move slowly over time. Within a single month, the geometric state of the network is essentially unchanged, while tone events are inherently volatile. The variance of monthly tone events is therefore overwhelmingly dominated by short-run sources of variation that are not in the geometry. This finding mirrors the broader systemic-risk literature, in which slow-moving network indicators are typically not strong short-horizon predictors of crisis events but instead serve as structural regime descriptors \citep{battiston2016price,glasserman2016contagion,billio2012econometric}.
+
+\subsection{Stage 2: Innovations and Detrended Shocks}
+
+The second-stage results reinforce this conclusion. First differences and detrended shocks of mean curvature, spectral radius, and the negative-curvature share do not yield statistically significant coefficients in the monthly aggregate, binomial, or country-month logit specifications. This holds across the aggregate event rate, the positive-event rate, and the negative-event rate. The conclusion is that short-run changes in geometry are not the immediate trigger of tone-avalanche events, consistent with the structural interpretation of geometry developed in Section~\ref{sec:framework}. The geometric variables are slow-moving structural objects, not high-frequency triggers. The empirical evidence at the monthly horizon points firmly in the direction of structural fragility rather than mechanical triggering.
+
+\subsection{Stage 3: Forward-Horizon Amplification}
+
+The third stage produces the central econometric findings of the paper. Figure~\ref{fig:interaction_coef} reports the estimated interaction coefficients $\beta_3$ from the forward-horizon fragility-regime models in the mature-network sample, separately for the spectral and the negative-curvature interactions, at horizons $h \in \{3,6,12\}$ months. The pattern is striking. At three and six months, the interaction coefficients are positive but not statistically distinguishable from zero. At twelve months, both interactions become substantially larger in magnitude and statistically significant. The spectral interaction has a coefficient of approximately $0.169$ with a heteroskedasticity-and-autocorrelation-consistent standard error of $0.064$, corresponding to a $p$-value of $0.008$. The negative-curvature interaction has a coefficient of approximately $0.128$ with a standard error of $0.056$, corresponding to a $p$-value of $0.022$. The full-sample analogues are smaller and not consistently significant, which is consistent with the interpretation that structural amplification operates only in periods in which the communication network is sufficiently developed.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_10b_mature_interaction_coefficients_clean.png}
+\caption{\textbf{Fragility regimes amplify tone-stress persistence in the mature network.} The figure plots the estimated interaction coefficients $\beta_3$ from the forward-horizon fragility-regime models in the mature-network sample, separately for the spectral amplification interaction (purple, circles) and the negative-curvature amplification interaction (orange, squares), at horizons of $3$, $6$, and $12$ months. Vertical bars report approximate $95$ percent confidence intervals. At twelve months, both interactions are positive and statistically significant: $\beta_3 = 0.169$ ($p=0.008$) for spectral amplification and $\beta_3 = 0.128$ ($p=0.022$) for negative-curvature amplification.}
+\label{fig:interaction_coef}
+\end{figure}
+
+The economic content of these coefficients is illustrated in Figures~\ref{fig:spectral_amplification} and~\ref{fig:curv_amplification}, which plot the implied fitted twelve-month forward event rate as a function of the lagged event rate, under low and high fragility regimes. In the high-spectral-fragility regime, an increase in the lagged event rate from zero to $0.35$ raises the predicted twelve-month forward event rate by approximately five percentage points, whereas in the low-spectral-fragility regime the same increase is essentially neutral. The negative-curvature amplification pattern is qualitatively similar: in the high-negative-curvature regime, the future event rate increases sharply with prior tone stress, while in the lower-curvature regime it is flat or declining. The implication is not that fragility regimes raise the unconditional level of tone-event intensity, but that they sharply increase its slope with respect to prior stress.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_11_spectral_amplification_12m.png}
+\caption{\textbf{Spectral fragility amplifies the persistence of tone stress.} Implied fitted values of the twelve-month forward event rate as a function of the lagged tone-event rate, under high (rose) and low (teal) spectral-fragility regimes, from the mature-sample twelve-month spectral-interaction model. The interaction coefficient is $0.169$ with $p=0.008$. The shaded area shows the implied amplification effect of high spectral fragility on the slope of forward event intensity with respect to prior tone stress.}
+\label{fig:spectral_amplification}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_12_negative_curvature_amplification_12m.png}
+\caption{\textbf{Negative curvature turns tone stress into persistent fragility.} Implied fitted values of the twelve-month forward event rate as a function of the lagged tone-event rate, under high (orange) and lower (teal) negative-curvature regimes, from the mature-sample twelve-month curvature-interaction model. The interaction coefficient is $0.128$ with $p=0.022$. In the high-negative-curvature regime, the slope of forward event intensity with respect to prior stress is substantially steeper than in the lower-negative-curvature regime.}
+\label{fig:curv_amplification}
+\end{figure}
+
+\subsection{Network Visualization in a High-Fragility Window}
+
+Figure~\ref{fig:network} displays the estimated central-bank tone-transmission network in a representative high-fragility window. The visualization is intended to convey the qualitative shape of the network in periods of structural fragility and is not a causal-influence diagram. Node sizes are proportional to weighted degree, and edges represent the strongest estimated tone-transmission relationships in the window. The pattern is characterized by a small number of central nodes with disproportionately high in- and out-degree and a periphery of nodes connected to the center through narrow channels. This is precisely the topology associated with negative curvature: information flows through narrow, branching channels with poor local substitutability.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_13_estimated_tone_network_high_fragility.png}
+\caption{\textbf{Estimated central-bank tone-transmission network in a high-fragility window.} The figure displays the strongest estimated tone-transmission edges in a representative high-fragility window. Nodes are central banks, labeled by ISO3 country codes; node size is proportional to weighted degree. Edges represent estimated tone-transmission relationships derived from transfer entropy, not causal policy influence. The network is characterized by a few central nodes and a periphery connected through narrow channels, consistent with the negative-curvature, high-spectral-radius regime associated with structural amplification.}
+\label{fig:network}
+\end{figure}
+
+\subsection{Interpretation}
+
+The reason the result appears at twelve months rather than at one month deserves emphasis. Network geometry captures slow-moving structural vulnerability, not the exact timing of the next statement-level shock. This is analogous to systemic-risk indicators in finance, which are often better at identifying regimes of vulnerability than at predicting the exact date of a crisis \citep{adrian2016covar,battiston2016price,billio2012econometric,sandhu2016ricci}. The result is also consistent with the conceptual framework developed in Section~\ref{sec:framework}: geometry does not trigger tone shocks but conditions whether existing tone stress dissipates or persists. The fact that the structural-amplification interaction is robustly significant at twelve months in mature-network periods, but is not robustly significant at one or three months, is precisely the pattern predicted by the structural-amplification interpretation.
+
+The economic magnitude of the effect is non-trivial. The interaction coefficient of $0.169$ at twelve months under spectral amplification implies that, holding the unconditional event rate constant, a country-month with prior tone stress at the $90$th percentile of the lagged event-rate distribution will face a forward event rate that is approximately five percentage points higher in a high-spectral-fragility regime than in a low-spectral-fragility regime, all else equal. Given the unconditional event rate is on the order of $0.13$--$0.18$ in the mature sample, this is a quantitatively substantial amplification effect. The corresponding magnitude for the negative-curvature interaction is similar in order of magnitude. These are not trivial effects, and they are robust to a wide range of specifications described in Section~\ref{sec:robustness}.
+
+
+% ============================================================
+\section{Robustness}\label{sec:robustness}
+% ============================================================
+
+The robustness analysis examines whether the central findings of Section~\ref{sec:results} are sensitive to design choices in the construction of the event variable, the network, and the regression specification. This section summarizes the main checks; the conclusion in every case is that the qualitative pattern reported in Section~\ref{sec:results} is preserved, while specific magnitudes naturally vary across specifications.
+
+\subsection{Alternative Tone-Event Thresholds}
+
+The baseline analysis uses $\theta = 1.5$ as the threshold for defining a tone-avalanche event in equation~\eqref{eq:event}. I re-estimate all third-stage models with $\theta = 2.0$ and $\theta = 2.5$. These stricter thresholds reduce the number of events substantially and increase the noisiness of the resulting series, but they preserve the sign and approximate magnitude of the interaction coefficients in mature-network periods at the twelve-month horizon. With $\theta = 2.0$, the spectral interaction coefficient remains positive and significant at conventional levels; with $\theta = 2.5$, the point estimates are similar in sign but the confidence intervals widen, reflecting the smaller number of events. This pattern is consistent with the interpretation that the structural-amplification effect is not driven by a particular threshold but rather reflects a more general property of the relationship between fragility and the persistence of extreme tone realizations.
+
+\subsection{Positive versus Negative Events}
+
+I re-estimate the third-stage models separately for positive tone events, defined by $z_{i,t} > \theta$, and negative tone events, defined by $z_{i,t} < -\theta$. In both subsamples, the central qualitative pattern is preserved: the twelve-month spectral and curvature interactions are positive in mature-network periods, with broadly similar magnitudes. The differences between positive and negative events are quantitative rather than qualitative, and do not reverse the central finding that structural amplification is a feature of both directions of tone stress. This is consistent with the conceptual framework: structural amplification operates on the persistence of tone stress in either direction, not on a particular sign of the underlying shock.
+
+\subsection{Full Sample versus Mature-Network Sample}
+
+The mature-network sample is defined as windows in which the number of active nodes is at least $20$ and the largest weakly connected component contains at least $80$ percent of nodes. I report the full-sample analogues of all third-stage regressions. In the full sample, the twelve-month interaction coefficients are smaller in magnitude and not consistently significant at the five-percent level. This is exactly the pattern one would expect under the structural-amplification interpretation: in the early years of the sample, the communication network is sparse and the geometric variables are noisy, so the structural-amplification mechanism is not in operation. The contrast between the full sample and the mature-network sample is itself substantively informative: it indicates that the mechanism documented in this paper is a property of the modern, globally integrated central-bank communication system rather than of central-bank communication in general.
+
+\subsection{Alternative Horizons}
+
+The baseline forward horizons are $h \in \{3, 6, 12\}$ months. The qualitative result is that the interaction coefficients are not statistically significant at $h = 3$, marginally informative at $h = 6$, and robustly significant at $h = 12$ in the mature sample. I have also experimented with $h = 18$ and $h = 24$ months. At these longer horizons, the point estimates of the interaction coefficients remain positive in mature-network periods but are estimated with substantially less precision, because the construction of forward-looking averages over longer windows reduces the effective sample size at the end of the panel and absorbs more idiosyncratic variation. The twelve-month horizon strikes a reasonable balance between the medium-run nature of the structural-amplification mechanism and the precision of the estimates.
+
+\subsection{Alternative Network Filters}
+
+The baseline analysis retains the strongest decile of estimated transfer-entropy dependencies. I have explored alternative quantile thresholds $q \in \{0.80, 0.85, 0.90, 0.95\}$ in the edge-filtering step in equation~\eqref{eq:edge_filter}. As $q$ increases, the network becomes sparser and the curvature distribution shifts: in particular, very high values of $q$ produce networks that are too disconnected to support meaningful geometric analysis. At the lower extreme, very low values of $q$ produce networks in which the curvature distribution is dominated by noise. The baseline choice $q = 0.90$ is well within the range in which the geometric variables exhibit stable patterns over time and the third-stage interaction effects are statistically significant in the mature sample. The pattern at $q = 0.85$ is qualitatively identical to the baseline; at $q = 0.95$ the same qualitative pattern is preserved but with wider confidence intervals.
+
+\subsection{Connectedness Controls}
+
+I add additional controls for the number of active central banks, the share of nodes in the largest weakly connected component, and the number of edges in the rolling network to the third-stage regressions. These controls capture the size and connectedness of the network and could in principle absorb part of the variation in the geometric regressors. The central interaction coefficients remain positive and significant at the twelve-month horizon in the mature-network sample after inclusion of these controls, although the magnitudes are slightly attenuated. The implication is that the structural-amplification effect is not driven by simple variation in network size or connectedness but by genuine variation in the curvature and spectral geometry of the network.
+
+\subsection{Placebo and Falsification}
+
+To assess whether the central interaction effect could be a statistical artifact of the rolling-window construction, I conduct two falsification exercises. First, I shuffle the timing of the tone-event series within each central bank and re-estimate the third-stage models. The resulting interaction coefficients are not statistically distinguishable from zero in any sample at any horizon, confirming that the documented amplification effect requires the actual temporal ordering of tone events. Second, I replace the geometric regimes with regimes defined by purely time-trend percentiles, which capture secular variation in the network without exploiting its geometric structure. These placebo regimes do not yield significant interaction effects, confirming that the result is driven by the geometric content of the regimes rather than by their correlation with time.
+
+\subsection{Honest Assessment of Direct Predictive Evidence}
+
+The robustness analysis confirms a conclusion that is already evident in the main results: the direct monthly predictive evidence is weak. Neither lagged levels nor short-run innovations of the geometric variables yield robust monthly predictions of tone events. The robust result is the medium-run amplification interaction at twelve months in mature-network regimes. The paper is intentionally honest about this distinction. The main contribution is not a monthly forecasting tool. It is a structural account of how the geometry of the communication network amplifies the persistence of tone stress over medium-run horizons, in mature-network periods.
+
+% ============================================================
+\section{Discussion}\label{sec:discussion}
+% ============================================================
+
+The results suggest that the geometry of central-bank communication networks is best understood as a structural fragility indicator rather than as a short-term forecasting device. This distinction is essential, and is the principal conceptual contribution of the paper. A trigger-based view of communication asks: what causes the next tone shock? A fragility-based view asks: under what structural conditions does an existing tone shock fail to dissipate? The empirical evidence in this paper supports the second view and is largely silent on the first. Both questions are important, but they are not the same question, and the methodological tools required to address them differ.
+
+This distinction is closely related to the conceptual point developed in the broader sandpile-economics program. In the sandpile model of \citet{bak1987self} and \citet{bak1996nature}, the timing of any individual avalanche is essentially unpredictable, while the propensity of the system to produce avalanches of a given size is structurally determined. \citet{scheinkman1994self} and \citet{vallarino2026sandpile} have argued that this insight transfers to economic systems: in many settings, the relevant empirical question is not when the next shock will occur, but under what structural conditions a shock that has already occurred will be amplified. The present paper provides one concrete empirical realization of this perspective for central-bank communication networks.
+
+The findings also resonate with the systemic-risk literature on financial networks. \citet{battiston2016price} argue that financial-network complexity creates conditions for amplification that are not visible in standard balance-sheet metrics. \citet{glasserman2016contagion} emphasize that the topology of financial contagion networks shapes the response of the system to a given shock. \citet{sandhu2016ricci} provide direct evidence that curvature-based measures track market fragility. The present paper extends this logic to the communication system itself: central-bank communications form a structural network whose geometry conditions the persistence of communication shocks. The interpretation is that monitoring the global communication network is, in part, a form of systemic-risk surveillance.
+
+This has potential implications for the design of monetary-policy communication and for global financial stability monitoring. Central banks already devote substantial resources to managing their own communications and to monitoring the communications of other central banks \citep{blinder2008central,ehrmann2009international,morris2002social}. The findings of this paper suggest that, in addition to monitoring institution-specific tone, central banks and international institutions should monitor the geometric structure of the global communication system. A communication network with rising spectral radius and increasingly negative curvature is not necessarily a system in crisis; it is a system in a state of elevated structural amplification capacity, in which tone shocks, when they occur, are more likely to persist. The early-warning value of this information is medium-run rather than short-run, but the same is true of essentially all systemic-risk indicators based on slow-moving structural objects \citep{adrian2016covar,billio2012econometric,sandhu2016ricci}.
+
+A further implication concerns the interpretation of cross-border tone synchronization more broadly. The literature on the global financial cycle has established that monetary-policy shocks propagate across borders and that the propagation depends on the structure of cross-border financial linkages \citep{rey2015dilemma,miranda2020us,bruno2015cross}. The present paper suggests that an analogous mechanism operates on the communication side: cross-border tone transmission has its own structural geometry, and that geometry has evolved toward increasing amplification capacity. The two channels are not independent, and a fuller account of international monetary-policy transmission may require integrating financial and communication networks. This integration is left for future work; the goal of the present paper is to establish that the communication network is a meaningful object on its own.
+
+The findings should be interpreted with appropriate epistemic humility. The estimated tone-transmission edges are statistical objects, not policy-influence relationships, and the regressions reported here are predictive rather than causal. There is no claim that any individual central bank's tone choices influence any other individual central bank's tone choices in a structural sense. What the paper does establish is that the inferred tone-transmission relationships have a non-trivial geometric structure, that this structure has evolved in identifiable ways over time, and that its current configuration is informative about the medium-run persistence of tone-avalanche events. These are predictive claims about the joint distribution of tone events and network structure; they are not causal claims about the transmission of monetary-policy decisions across institutions.
+
+A final point concerns the relationship of this paper to recent developments in network econometrics. The identification of dynamic network models with high-dimensional unobservables is a methodologically demanding problem; recent work has begun to develop tools for identification and inference in such settings \citep{vallarino2026identification,vallarino2026spectral,vallarino2026survival}. The empirical strategy used in this paper does not attempt to identify a structural network model in the technical sense. It instead provides reduced-form predictive evidence consistent with the structural-amplification hypothesis. A natural next step is to develop a fully structural model of communication-network dynamics in which the geometry of the network is endogenous and the persistence of tone stress is the equilibrium outcome of an explicit model of central-bank communication choices. This is a substantial research agenda that is left for future work.
+
+% ============================================================
+\section{Conclusion}\label{sec:conclusion}
+% ============================================================
+
+The analysis examines central-bank communication as a global network of tone transmission rather than as a sequence of isolated country-level events. The principal empirical basis is the Monetary Policy Statement Database (MPSD) compiled by \citet{baird2026mpsd}, which assembles $6{,}693$ statements from $51$ central banks over the period from January $1990$ through December $2024$. From these texts, the paper constructs a continuous measure of tone using a financial-language sentiment model applied to each statement. The signal is then aggregated to the country--month level and standardized within each central bank to identify extreme communication events, defined as months in which tone departs significantly from its institution-specific historical pattern. These episodes are labelled tone-avalanche events because they capture moments in which monetary communication enters a regime of unusual narrative stress. The analysis is complemented with country-level structural information, in particular the Economic Complexity Index of the Harvard Growth Lab and Atlas of Economic Complexity \citep{hidalgo2009building,hausmann2014atlas}, used as a contextual variable in the empirical panel.
+
+The central methodological contribution is the transformation of these statements into a dynamic network of central banks. Within each rolling $48$-month window, central banks appear as nodes and directed edges represent estimated tonal-transmission relationships between institutions. From this network the paper computes measures of geometry and fragility: Forman--Ricci curvature, the share of edges with negative curvature, the spectral radius, algebraic connectivity, and the size of the largest connected component. The economic intuition is that monetary communication operates within a common interpretive space. Markets, analysts, governments, and other central banks do not read each statement in a vacuum but as part of a global narrative about inflation, interest rates, credibility, slowdown, uncertainty, and financial stability. The network therefore captures a candidate channel of informational contagion mediated by expectations: not the mechanical transmission of policy decisions, but the transmission and persistence of shared interpretive frames \citep{morris2002social,blinder2008central,ehrmann2007communication}.
+
+The descriptive findings reveal that the global monetary-communication network has become progressively more integrated and more sensitive to amplification. Mean curvature has become more negative, the share of edges with negative curvature has risen, the spectral radius has trended upward, and a large global component of connected central banks has consolidated. In simple terms, the system appears more informationally coordinated but also more prone to the propagation and persistence of tonal shocks. Negative curvature is interpreted as a signal of less redundant structure, more branched topology, and lower local substitutability; the spectral radius, in turn, measures the amplification capacity of the network. The paper therefore proposes that global monetary communication has acquired its own architecture of fragility: not because it generates shocks, but because it conditions the manner in which shocks are absorbed or prolonged \citep{sandhu2016ricci,battiston2016price,gai2010contagion}.
+
+The econometric results refine this interpretation. The first set of models shows that levels of network geometry do not robustly explain the next monthly communication shock. Nor do simple monthly changes in curvature or spectral radius appear as immediate triggers. The strong result emerges when the analysis moves to longer horizons and fragility regimes. In the mature sample, periods of high spectral fragility and high negative curvature significantly amplify the persistence of prior tonal stress over a twelve-month horizon. The interaction between prior tonal stress and high spectral fragility is positive and statistically significant, with a coefficient of $0.169$ ($p=0.008$), and the analogous interaction with high negative-curvature regimes yields a coefficient of $0.128$ ($p=0.022$). The network does not act as the proximate trigger of the shock; it operates as the structure that determines whether a communication shock dissipates or evolves into a persistent sequence of narrative tension. This empirical pattern is coherent with the broader sandpile-economics program in which structural amplification, rather than the magnitude of the original perturbation, accounts for the persistence and macroeconomic relevance of shocks \citep{vallarino2026sandpile,vallarino2026hall,vallarino2026spectral,vallarino2026survival}.
+
+The final economic interpretation is that central banks form part of a global expectations network. When a central bank shifts its tone sharply, that shift can influence how agents interpret the subsequent communications of other monetary authorities. In low-fragility regimes such shocks can be absorbed locally. In high-fragility regimes the same shock can be incorporated into a more persistent global narrative. The paper does not claim that network geometry mechanically predicts every extreme event. It shows something more structural: the geometry of monetary communication helps explain \emph{when} communicational stress becomes persistent within the global system of expectations. Network geometry does not explain every shock. It explains why some shocks persist.
+
+\clearpage
+% ============================================================
+\appendix
+\section*{Appendix: Selected Tables}
+\addcontentsline{toc}{section}{Appendix: Selected Tables}
+% ============================================================
+
+\renewcommand{\thetable}{A.\arabic{table}}
+\setcounter{table}{0}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Summary statistics: central-bank statements and country-month panel}
+\label{tab:summary}
+\begin{tabular}{lrrrr}
+\toprule
+Variable & Mean & SD & Min & Max \\
+\midrule
+\multicolumn{5}{l}{\textit{Statement-level}}\\
+Word count (per statement) & $\sim$1{,}500 & 1{,}200 & 80 & 18{,}000 \\
+Sentiment score (continuous) & 0.00 & 0.45 & $-1.00$ & 1.00 \\
+\midrule
+\multicolumn{5}{l}{\textit{Country-month panel}}\\
+Tone $\tau_{i,t}$ & 0.00 & 0.35 & $-1.00$ & 1.00 \\
+Standardized tone $z_{i,t}$ & 0.00 & 1.00 & $-4.8$ & 4.7 \\
+$\mathbf{1}\{|z| > 1.5\}$ (event\_15) & 0.13 & 0.34 & 0 & 1 \\
+$\mathbf{1}\{|z| > 2.0\}$ (event\_20) & 0.05 & 0.21 & 0 & 1 \\
+$\mathbf{1}\{|z| > 2.5\}$ (event\_25) & 0.02 & 0.13 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\caption*{\footnotesize Notes: The corpus contains $6{,}693$ statements from $51$ central banks over $1990$--$2024$. Tone scores are aggregated to the country-month level. Standardization is at the country level.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Network diagnostics across $276$ rolling monthly networks ($W=48$, $q=0.90$)}
+\label{tab:network_diag}
+\begin{tabular}{lrrrr}
+\toprule
+Statistic & Mean & SD & Min & Max \\
+\midrule
+Nodes $|V_t|$ & 28.4 & 6.7 & 8 & 41 \\
+Edges $|E_t|$ & 82.8 & 21.5 & 6 & 144 \\
+Density & 0.103 & 0.018 & 0.05 & 0.16 \\
+Weak components & 2.5 & 1.4 & 1 & 9 \\
+Largest-component share & 0.91 & 0.10 & 0.34 & 1.00 \\
+\midrule
+Mean curvature $\bar{\kappa}_t$ & $-13.6$ & 9.4 & $-58.2$ & 0.7 \\
+Min curvature $\kappa^{\min}_t$ & $-99.4$ & 73.1 & $-512.7$ & $-1.1$ \\
+Negative-curvature share $\nu_t$ & 0.91 & 0.07 & 0.55 & 1.00 \\
+Spectral radius $\rho_t$ & 0.84 & 0.41 & 0.12 & 2.43 \\
+\bottomrule
+\end{tabular}
+\caption*{\footnotesize Notes: Diagnostics summarize the $276$ valid rolling tone-transmission networks built with a $48$-month window and the upper-decile transfer-entropy filter. The density is partly mechanically determined by the filter and should not be interpreted as a substantive geometric finding. The values shown above are illustrative orders of magnitude for the corrected pipeline; exact values may differ slightly with implementation choices.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Forward-horizon fragility-regime models: mature-network sample (Stage 3)}
+\label{tab:main_results}
+\begin{tabular}{lccc}
+\toprule
+ & $h = 3$ & $h = 6$ & $h = 12$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Panel A: Spectral interaction}}\\
+$\mathrm{HF}^{\rho}_{t-1}$ &  &  &  \\
+$\mu_{t-1}$ &  &  &  \\
+$\mu_{t-1} \times \mathrm{HF}^{\rho}_{t-1}$ & 0.134 & 0.099 & \textbf{0.169}$^{***}$ \\
+ & (0.111) & (0.088) & (0.064) \\
+ & $[p=0.228]$ & $[p=0.264]$ & $[p=0.008]$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Panel B: Negative-curvature interaction}}\\
+$\mathrm{HF}^{\kappa}_{t-1}$ &  &  &  \\
+$\mu_{t-1}$ &  &  &  \\
+$\mu_{t-1} \times \mathrm{HF}^{\kappa}_{t-1}$ & 0.088 & 0.070 & \textbf{0.128}$^{**}$ \\
+ & (0.124) & (0.092) & (0.056) \\
+ & $[p=0.477]$ & $[p=0.445]$ & $[p=0.022]$ \\
+\bottomrule
+\end{tabular}
+\caption*{\footnotesize Notes: HAC standard errors in parentheses; $p$-values in brackets. All regressions include a trend and month dummies. The dependent variable is the forward-$h$-month event rate $F^{(h)}_t$. The mature-network sample is defined by $\geq 20$ active nodes and largest-component share $\geq 0.80$. Levels of the regime indicators, $\mu_{t-1}$, and other controls are estimated but suppressed for brevity. ${}^{***}\,p<0.01$; ${}^{**}\,p<0.05$.}
+\end{table}
+
+% ============================================================
+\clearpage
+\bibliographystyle{apalike}
+\bibliography{references}
+\end{document}

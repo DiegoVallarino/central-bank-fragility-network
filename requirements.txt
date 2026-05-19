@@ -1,0 +1,21 @@
+# Core scientific stack
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+
+# Networks
+networkx>=3.0
+
+# Statistics and econometrics
+statsmodels>=0.14
+lifelines>=0.27
+
+# Sentiment scoring (FinBERT-family models)
+transformers>=4.30
+torch>=2.0
+
+# I/O
+pyarrow>=12.0
+
+# Plotting
+matplotlib>=3.7

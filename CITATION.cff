@@ -1,0 +1,59 @@
+cff-version: 1.2.0
+message: "If you use this software or the accompanying paper, please cite them as below."
+type: software
+title: "Central-Bank Communication as a Fragility Network: Replication Package"
+abstract: >-
+  Replication package for the paper "Central-Bank Communication as a Fragility
+  Network: Curvature, Spectral Amplification, and Tone-Avalanche Persistence."
+  Builds a rolling, transfer-entropy-based network of 51 central banks
+  (1990-2024) from the Monetary Policy Statement Database, computes
+  Forman-Ricci curvature and spectral indicators, and tests whether the
+  geometry of the communication network amplifies the persistence of tonal
+  stress at 3-, 6-, and 12-month horizons.
+authors:
+  - family-names: Vallarino
+    given-names: Diego
+    affiliation: "Inter-American Development Bank and IDB Invest"
+    orcid: "https://orcid.org/0000-0002-7311-2670"
+version: "1.0.0"
+date-released: "2026-05-19"
+license: MIT
+repository-code: "https://github.com/<your-username>/central-bank-fragility-network"
+keywords:
+  - sandpile economics
+  - central-bank communication
+  - network geometry
+  - Forman-Ricci curvature
+  - spectral radius
+  - transfer entropy
+  - self-organized criticality
+  - financial fragility
+  - monetary policy
+  - FinBERT
+  - replication package
+preferred-citation:
+  type: unpublished
+  title: "Central-Bank Communication as a Fragility Network: Curvature, Spectral Amplification, and Tone-Avalanche Persistence"
+  authors:
+    - family-names: Vallarino
+      given-names: Diego
+  year: 2026
+  notes: "Working paper"
+references:
+  - type: book
+    title: "The Monetary Policy Statement Database"
+    authors:
+      - family-names: Baird
+        given-names: C.
+      - family-names: Benchimol
+        given-names: J.
+      - family-names: Vyshnevska
+        given-names: V.
+      - family-names: Sohn
+        given-names: W.
+      - family-names: Vyshnevskyi
+        given-names: I.
+    collection-title: "Data Science in Central Banking, IFC Bulletin No. 67"
+    publisher:
+      name: "Bank for International Settlements"
+    year: 2026
